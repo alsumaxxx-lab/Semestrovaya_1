@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Вход администратора</title><link rel="stylesheet" href="/connection/css/style.css"><link rel="stylesheet" href="/connection/admin.css"></head>
+<body class="admin-body"><main class="admin-box"><h1>Вход администратора</h1><p>Панель управления сайтом Challengers!</p>
+<form method="post" action="/connection/admin/login">
+<label>Логин<input name="login" required pattern="[A-Za-z0-9_]{3,30}" autocomplete="username"></label>
+<label>Пароль<input name="password" type="password" required minlength="6" autocomplete="current-password"></label>
+<p class="error">${Error}</p><button type="submit">Войти</button></form><a href="/connection/">Вернуться на сайт</a></main></body></html>

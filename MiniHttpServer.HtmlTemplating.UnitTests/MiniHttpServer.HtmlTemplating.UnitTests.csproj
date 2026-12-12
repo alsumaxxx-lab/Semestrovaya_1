@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <IsPackable>false</IsPackable>
+        <IsTestProject>true</IsTestProject>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.*" />
+        <PackageReference Include="MSTest" Version="3.*" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\MiniHttpServer.HtmlTemplating\MiniHttpServer.HtmlTemplating.csproj" />
+    </ItemGroup>
+
+</Project>

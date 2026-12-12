@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Карты — админ-панель</title>
+<link rel="stylesheet" href="/connection/css/style.css">
+<link rel="stylesheet" href="/connection/admin.css">
+</head>
+<body class="admin-body">
+<header class="admin-top">
+  <a class="admin-brand" href="/connection/" aria-label="Challengers! Главная"><img src="/connection/img/logo.png" alt="Challengers!"></a>
+  <nav><a class="active" href="/connection/admin/cards">Карты</a></nav>
+  <form method="post" action="/connection/admin/logout"><button class="admin-logout">Выйти</button></form>
+</header>
+<main class="admin-page">
+  <div class="admin-title-row"><div><span class="admin-kicker">УПРАВЛЕНИЕ КОНТЕНТОМ</span><h1>Карты</h1><p>Все карты игры: здесь можно добавлять, изменять и удалять записи.</p></div><a class="admin-primary" href="/connection/admin/card/new">＋ Добавить карту</a></div>
+  <section class="admin-card table-card">
+    <div class="table-scroll"><table class="cards-table">
+      <thead><tr><th>ID</th><th>Фото</th><th>Название</th><th>Набор</th><th>Ур.</th><th>Сила</th><th>Редкость</th><th>Действия</th></tr></thead>
+      <tbody>$foreach(var item in Cards)
+      <tr><td>${item.Id}</td><td><img class="card-thumb" src="/connection/${item.Image}" alt="${item.Name}"></td><td class="card-name">${item.Name}</td><td>${item.Set}</td><td>${item.Level}</td><td>${item.Power}</td><td>${item.Rarity}</td><td class="actions"><a href="/connection/admin/card/edit?id=${item.Id}">Изменить</a><form method="post" action="/connection/admin/card/delete" onsubmit="return confirm('Удалить эту карту?')"><input type="hidden" name="id" value="${item.Id}"><button class="delete-link" type="submit">Удалить</button></form></td></tr>
+      $endfor</tbody>
+    </table></div>
+  </section>
+</main>
+</body></html>

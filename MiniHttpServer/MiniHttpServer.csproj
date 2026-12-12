@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\MiniHttpServer.Framework\MiniHttpServer.Framework.csproj" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Update="settings.json" CopyToOutputDirectory="Always" />
+    <None Update="Templates\**" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="static\**" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="content\**" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Database\schema.sql" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Database\challengers.db" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

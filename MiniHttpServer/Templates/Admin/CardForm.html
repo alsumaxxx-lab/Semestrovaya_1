@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${PageTitle} — Challengers!</title>
+<link rel="stylesheet" href="/connection/css/style.css">
+<link rel="stylesheet" href="/connection/admin.css">
+</head>
+<body class="admin-body">
+<header class="admin-top">
+  <a class="admin-brand" href="/connection/" aria-label="Challengers! Главная"><img src="/connection/img/logo.png" alt="Challengers!"></a>
+  <nav><a class="active" href="/connection/admin/cards">Карты</a></nav>
+  <form method="post" action="/connection/admin/logout"><button class="admin-logout">Выйти</button></form>
+</header>
+<main class="admin-page form-page">
+  <div class="admin-title-row"><div><span class="admin-kicker">КАТАЛОГ ИГРЫ</span><h1>${PageTitle}</h1><p>Заполните информацию о карте. Изображение можно выбрать на компьютере.</p></div></div>
+  <section class="admin-card form-card">
+    <form id="cardForm" method="post" action="/connection/admin/card/save">
+      <input type="hidden" name="id" value="${FormId}">
+      <input type="hidden" name="imageData" id="imageData">
+      <input type="hidden" name="imageFileName" id="imageFileName">
+      <label>Название карты <span>*</span><input id="cardName" name="name" value="${Item.Name}" required maxlength="100" autocomplete="off" placeholder="Например, Автозамена"><small>Буквы, цифры, пробел и знаки . , ! ? : ( ) ' - (до 100 символов).</small></label>
+      <label>Набор <span>*</span><select name="set" required data-value="${Item.Set}"><option value="">- выберите набор -</option>$foreach(var s in Sets)<option>${s}</option>$endfor</select></label>
+      <label>Уровень <span>*</span><select name="level" required data-value="${Item.Level}"><option value="">- выберите уровень -</option>$foreach(var l in Levels)<option>${l}</option>$endfor</select></label>
+      <label>Базовая сила <span>*</span><input id="cardPower" name="power" value="${Item.Power}" required maxlength="2" inputmode="numeric" autocomplete="off" pattern="10|[1-9]|\?" title="Только цифры от 1 до 10 или знак ?" placeholder="1-10 или ?"><small>Только цифры от 1 до 10 или знак ?</small></label>
+      <label>Редкость<select name="rarity" data-value="${Item.Rarity}"><option value="">- без редкости -</option>$foreach(var r in Rarities)<option>${r}</option>$endfor</select></label>
+      <label>Категория <span>*</span><select name="category" required data-value="${Item.Category}"><option value="">- выберите категорию -</option>$foreach(var c in Categories)<option>${c}</option>$endfor</select></label>
+      <label>Эффект карты <span>*</span><textarea name="description" required maxlength="1500" rows="5" placeholder="Опишите эффект карты...">${Item.Description}</textarea><small id="descCount">0 / 1500</small></label>
+      <div class="upload-block">
+        <label for="imageFile">Изображение карты</label>
+        <input id="imageFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+        <small>Форматы PNG, JPG, WEBP или GIF. Максимальный размер — 3 МБ.</small>
+<input type="hidden" name="image" value="${Item.Image}">
+      </div>
+      <div class="form-actions"><button class="admin-primary" type="submit">${ButtonText}</button><a class="admin-secondary" href="/connection/admin/cards">Отмена</a></div>
+      <p class="upload-error" id="uploadError"></p>
+    </form>
+  </section>
+</main>
+<script>
+(function(){
+ const form=document.getElementById('cardForm'), file=document.getElementById('imageFile');
+ const data=document.getElementById('imageData'), fileName=document.getElementById('imageFileName');
+ const error=document.getElementById('uploadError');
+ let ready=true;
+ file.addEventListener('change',function(){
+   error.textContent=''; data.value=''; fileName.value=''; ready=true;
+   const f=file.files[0]; if(!f)return;
+   if(f.size>3*1024*1024){error.textContent='Файл больше 3 МБ. Выберите изображение поменьше.';file.value='';ready=false;return;}
+   if(!['image/png','image/jpeg','image/webp','image/gif'].includes(f.type)){error.textContent='Выберите PNG, JPG, WEBP или GIF.';file.value='';ready=false;return;}
+   const reader=new FileReader();
+   reader.onload=function(){data.value=reader.result.split(',')[1];fileName.value=f.name;};
+   reader.onerror=function(){error.textContent='Не удалось прочитать файл.';ready=false;};
+   reader.readAsDataURL(f);
+ });
+ document.querySelectorAll('select[data-value]').forEach(function(sel){
+   const v=sel.dataset.value;
+   if(v&&Array.prototype.some.call(sel.options,function(o){return o.value===v;})) sel.value=v;
+ });
+ const nameInput=document.getElementById('cardName'), power=document.getElementById('cardPower');
+ const desc=form.elements['description'], counter=document.getElementById('descCount');
+ function cleanName(v){ return v.replace(/[^\p{L}\p{N} .,!?:()'\u2019\u2014-]/gu,'').replace(/^[^\p{L}\p{N}]+/u,''); }
+ function cleanPower(v){
+   v=v.replace(/[^0-9?]/g,'');
+   if(v.indexOf('?')!==-1) return '?';
+   if(v==='') return '';
+   const n=parseInt(v,10);
+   if(n<1) return '';
+   if(n>10) return v.charAt(0)==='0'?'':v.charAt(0);
+   return String(n);
+ }
+ nameInput.addEventListener('input',function(){ const c=cleanName(nameInput.value); if(c!==nameInput.value) nameInput.value=c; });
+ power.addEventListener('input',function(){ const c=cleanPower(power.value); if(c!==power.value) power.value=c; });
+ function updateCount(){ counter.textContent=desc.value.length+' / 1500'; }
+ desc.addEventListener('input',updateCount);
+ updateCount();
+ nameInput.value=cleanName(nameInput.value); power.value=cleanPower(power.value);
+ form.addEventListener('submit',function(e){
+   if(!ready){e.preventDefault();return;}
+   if(file.files.length&&!data.value){e.preventDefault();error.textContent='Подождите, изображение ещё загружается.';}
+   if(desc.value.trim()===''){e.preventDefault();error.textContent='Заполните эффект карты.';return;}
+   if(form.elements['id'].value==='0'&&!data.value){e.preventDefault();error.textContent='Выберите изображение карты.';}
+ });
+})();
+</script>
+</body></html>
